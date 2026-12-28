@@ -1,0 +1,72 @@
+﻿{
+    "expo":  {
+                 "name":  "AI Medicine Info",
+                 "slug":  "medicine-informer-pulse",
+                 "version":  "1.0.0",
+                 "orientation":  "portrait",
+                 "icon":  "./assets/images/icon.png",
+                 "scheme":  "mobile",
+                 "userInterfaceStyle":  "automatic",
+                 "newArchEnabled":  true,
+                 "splash":  {
+                                "image":  "./assets/images/icon.png",
+                                "resizeMode":  "contain",
+                                "backgroundColor":  "#ffffff"
+                            },
+                 "ios":  {
+                             "supportsTablet":  false
+                         },
+                 "android":  {
+                                 "permissions":  [
+                                                     "android.permission.RECORD_AUDIO",
+                                                     "android.permission.ACCESS_COARSE_LOCATION",
+                                                     "android.permission.ACCESS_FINE_LOCATION",
+                                                     "android.permission.CAMERA"
+                                                 ],
+                                 "package":  "com.james121.mobile"
+                             },
+                 "web":  {
+                             "favicon":  "./assets/images/icon.png"
+                         },
+                 "plugins":  [
+                                 "expo-router",
+                                 "expo-font",
+                                 "expo-web-browser",
+                                 [
+                                     "expo-image-picker",
+                                     {
+                                         "photosPermission":  "Allow MediInfo AI to access your photos to identify medicines.",
+                                         "cameraPermission":  "Allow MediInfo AI to use your camera to scan medicine packaging."
+                                     }
+                                 ],
+                                 [
+                                     "expo-location",
+                                     {
+                                         "locationWhenInUsePermission":  "Allow MediInfo AI to use your location to find nearby hospitals, pharmacies and clinics."
+                                     }
+                                 ],
+                                 [
+                                     "expo-camera",
+                                     {
+                                         "cameraPermission":  "Allow MediInfo AI to use your camera to measure your pulse using your fingertip."
+                                     }
+                                 ],
+                                 [
+                                     "expo-notifications",
+                                     {
+                                         "icon":  "./assets/images/icon.png",
+                                         "color":  "#2563EB"
+                                     }
+                                 ]
+                             ],
+                 "experiments":  {
+                                     "typedRoutes":  true,
+                                     "reactCompiler":  true
+                                 },
+                 "extra":  {
+                               "eas":  {
+                                           "projectId":  "366a36ae-b8d0-4d23-a1df-549f419ac090"
+                                       }
+                           }
+             }
+}
