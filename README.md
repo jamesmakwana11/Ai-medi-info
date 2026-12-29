@@ -1,123 +1,268 @@
-# MediInfo AI
+MediInfo AI
+An AI-powered medicine and wellness information app built with Expo, React Native, TypeScript, Express, PostgreSQL, and Google Gemini.
+MediInfo AI helps users explore medicine information, identify medicines from packaging images, compare medicines, review possible interactions, and access a collection of health and wellness utilities. It includes guest/local usage as well as optional account-based data synchronization.
+Health and safety notice: MediInfo AI provides informational assistance only. AI-generated content may be incomplete or inaccurate and is not a diagnosis, prescription, or substitute for a qualified healthcare professional. Always verify medicine and dosage information with a doctor or pharmacist. For emergencies, contact local emergency services.
+Contents
+Highlights
+Technology stack
+Repository structure
+Prerequisites
+Getting started
+Environment configuration
+Running the application
+Database setup
+Available workspace commands
+Architecture overview
+API overview
+Privacy and security notes
+Troubleshooting
+Contributing
+License
+Highlights
+Medicine information
+Search for a medicine by name and view AI-generated information.
+Scan medicine packaging using an image and request medicine identification and details.
+Compare two medicines.
+Check possible interactions between multiple medicines.
+Ask medicine-related questions through the in-app chat.
+Health information and utilities
+Search for disease-related information and general guidance.
+Check symptoms and receive informational guidance.
+Access adult and child dosage-related calculators.
+Check food–drug interactions and identify pills.
+Use health and wellness features such as BMI, vitals, pulse, tracking, and insights.
+Find nearby hospitals, pharmacies, and clinics using location-based services.
+Personal organization
+Save favorite medicines and review search history.
+Manage a medicine cabinet and reminders.
+Use profile and settings features.
+Use the app as a guest with local device storage.
+Create an account to synchronize supported app data across devices.
+Feature availability can depend on network access, device permissions, backend configuration, and third-party API availability.
+Technology stack
+Area
+Technologies
+Mobile app
+React Native 0.81, Expo SDK 54, TypeScript
+Navigation
+Expo Router
+Backend
+Node.js, Express 5, TypeScript
+AI
+Google Gemini API (Gemini 2.5 Flash integration)
+Database
+PostgreSQL, Drizzle ORM
+Database hosting
+Compatible PostgreSQL provider (for example, Neon)
+Local storage
+AsyncStorage
+Authentication
+JWT, bcryptjs
+Validation
+Zod
+Email
+Nodemailer (optional SMTP configuration)
+Workspace/package manager
+pnpm workspaces
+Repository structure
+.
+├── artifacts/
+│   ├── api-server/
+│   │   ├── src/
+│   │   │   ├── routes/          # API route handlers
+│   │   │   ├── services/        # Gemini and email services
+│   │   │   ├── middlewares/     # API middleware
+│   │   │   └── lib/             # Shared server utilities
+│   │   └── package.json
+│   │
+│   └── mobile/
+│       ├── app/                 # Expo Router screens and routes
+│       │   ├── (tabs)/          # Main tab screens
+│       │   └── medicine/        # Medicine detail route
+│       ├── components/          # Reusable UI components
+│       ├── context/             # App and authentication contexts
+│       ├── services/            # API, auth, sync and storage logic
+│       ├── types/               # TypeScript types
+│       ├── constants/           # App constants and theme colors
+│       └── package.json
+│
+├── lib/
+│   ├── api-client-react/        # Generated/shared API client
+│   ├── api-spec/                # OpenAPI specification and codegen
+│   ├── api-zod/                 # Shared Zod schemas
+│   └── db/                      # Drizzle database schema and config
+│
+├── scripts/                     # Workspace scripts
+├── package.json
+├── pnpm-workspace.yaml
+└── README.md
+Prerequisites
+Install the following before setting up the project:
+Node.js 24 (the workspace is configured for Node 24).
+pnpm 10 (the repository declares pnpm 10.34.9).
+A Google Gemini API key for AI-powered backend features.
+A PostgreSQL database for account-based storage and synchronization.
+Expo Go or an Android/iOS simulator for mobile development. Some native features may require a development build or physical device.
+Getting started
+1. Clone the repository
+git clone https://github.com/<your-username>/<your-repository>.git
+cd <your-repository>
+Replace the URL and folder name with your actual GitHub repository details.
+2. Install dependencies
+pnpm install
+3. Configure environment variables
+Create the backend and mobile environment files described in Environment configuration.
+4. Set up the database
+Configure DATABASE_URL, then push the Drizzle schema:
+pnpm --filter @workspace/db run push
+5. Start the backend
+In the first terminal:
+pnpm --filter @workspace/api-server run dev
+The API server is configured to run on port 5000.
+6. Start the mobile app
+In a second terminal:
+pnpm --filter @workspace/mobile run dev
+Follow the Expo CLI instructions to open the app in Expo Go or a suitable simulator. Ensure the mobile app's API domain points to a host reachable from the device. When testing on a physical phone, localhost usually refers to the phone itself, not your development computer.
+Environment configuration
+The repository's README refers to these environment variables. Create the files locally; do not commit real credentials.
+Backend: artifacts/api-server/.env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE
+JWT_SECRET=replace_with_a_long_random_secret
+GEMINI_API_KEY=your_google_gemini_api_key
 
-A complete AI-powered medicine information mobile app built with Expo (React Native). Search any medicine by name or scan its packaging with the camera, get full AI-generated medicine details, disease guidance, side-by-side comparisons, and save favorites — all powered by Google Gemini.
+# Optional: configure SMTP to send password-reset emails.
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASS=
+DATABASE_URL: PostgreSQL connection string.
+JWT_SECRET: secret used to sign authentication tokens. Use a strong, unique value.
+GEMINI_API_KEY: Google Gemini API key used by the backend AI service.
+SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS: optional SMTP settings for password-reset email delivery. Without SMTP configuration, reset links are logged by the server for development rather than emailed.
+Generate a random JWT secret locally, for example:
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+Mobile: artifacts/mobile/.env
+EXPO_PUBLIC_DOMAIN=http://YOUR_API_HOST:5000
+Set YOUR_API_HOST to the hostname or IP address where the API server can be reached from the device. Use the appropriate URL for your local network or deployment. Do not put the Gemini API key or JWT signing secret in the mobile environment.
+The ZIP does not include actual credentials. Keep .env files out of version control and use your hosting provider's secret/environment-variable manager in production.
+Running the application
+For local development, run the backend and Expo app in separate terminals:
+# Terminal 1 — API server
+pnpm --filter @workspace/api-server run dev
 
-## Run & Operate
-
-- `pnpm --filter @workspace/mobile run dev` — run the Expo dev server
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks/schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (creates the `users`, `password_reset_tokens`, `user_data` tables)
-- Required env (`artifacts/api-server/.env`, see `.env.example`):
-  - `DATABASE_URL` — Postgres connection string (e.g. from [Neon](https://neon.tech): create a free project → Dashboard → Connect → copy the connection string)
-  - `JWT_SECRET` — random secret for signing login sessions (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
-  - `GEMINI_API_KEY` — Google Gemini API key for AI features
-  - `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` — optional; without these, password-reset links are only logged to the server console instead of emailed (fine for development)
-- Required env (`artifacts/mobile/.env`, see `.env.example`):
-  - `EXPO_PUBLIC_DOMAIN` — host where `api-server` is running
-
-First-time setup for accounts: create a Neon project, put its connection string in `DATABASE_URL`, then run `pnpm --filter @workspace/db run push` once to create the tables.
-
-## Stack
-
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- Mobile: Expo SDK 54, expo-router (file-based), React Native 0.81
-- API: Express 5 (Node.js backend in artifacts/api-server)
-- AI: Google Gemini 2.5 Flash via REST API
-- Storage: AsyncStorage (guest/local persistence) + PostgreSQL (synced account data)
-- Camera/OCR: expo-image-picker + Gemini Vision
-- DB: PostgreSQL (Neon) + Drizzle ORM — powers accounts and cross-device sync
-- Auth: email + password, JWT sessions, bcryptjs password hashing, email-based password reset (nodemailer)
-- Validation: Zod
-- Build: esbuild (API server CJS bundle)
-
-## Where things live
-
-```
-artifacts/mobile/          # Expo mobile app
-  app/(tabs)/              # Tab screens: index, search, scan, compare, favorites, profile
-  app/medicine/[name].tsx  # Medicine detail screen (stack)
-  app/disease.tsx          # Disease search screen (stack)
-  app/login.tsx, signup.tsx, forgot-password.tsx  # Auth screens
-  components/              # Reusable UI components
-  context/AppContext.tsx   # App-wide state (favorites, history, settings)
-  context/AuthContext.tsx  # Login state + guest-data/account sync on login
-  services/api.ts          # API calls to Express backend
-  services/authApi.ts      # Signup/login/forgot-password calls
-  services/syncApi.ts      # Generic per-user data sync (push/pull)
-  services/storage.ts      # AsyncStorage helpers (mirror writes to sync when logged in)
-  types/medicine.ts        # Shared TypeScript types
-  constants/colors.ts      # Light + dark theme tokens
-artifacts/api-server/      # Express API server
-  src/services/gemini.ts   # Gemini REST API integration
-  src/routes/medicine.ts   # /api/medicine/search|scan|compare
-  src/routes/disease.ts    # /api/disease/search
-  src/routes/auth.ts       # /api/auth/signup|login|me|forgot-password|reset-password
-  src/routes/sync.ts       # /api/sync — generic per-user key/value data store
-lib/db/src/schema/         # users, password_reset_tokens, user_data tables
-lib/api-spec/openapi.yaml  # OpenAPI spec (source of truth)
-```
-
-## Architecture decisions
-
-- **Gemini calls go through the backend** to keep the API key secret (never exposed in the Expo bundle).
-- **AsyncStorage for all local persistence**: favorites, history, recently viewed, and user settings (dark mode, language). No backend DB needed for first build.
-- **Frontend-first design**: all Gemini API responses are structured JSON — the backend parses and forwards them; the mobile client just renders.
-- **Dark mode via `useColors()` hook**: reads `constants/colors.ts` light/dark palettes automatically based on device scheme.
-- **expo-image-picker** captures base64 from the picker directly; falls back to FileReader on web.
-
-## Accounts & Sync
-
-- **Guest mode by default**: without an account, everything (favorites, history, reminders, cabinet, tracker, vitals, settings, notes) stays in local `AsyncStorage` only, exactly as before.
-- **Login is email + password**, with a "Forgot password" flow that emails a reset link.
-- **Sync is generic, not per-feature**: every local storage key is mirrored to a single `user_data` table (`{ userId, dataKey, dataValue }`) via `/api/sync/:key`. This means any current or future local storage key automatically becomes cross-device-syncable without new backend routes.
-- **First login/signup on a device**: if the account has no synced data yet, the device's current guest data is uploaded (nothing is lost). If the account already has synced data (e.g. logging in on a second device), it's pulled down and overwrites local storage.
-- **Logging out never deletes local data** — it just stops syncing; the guest data stays on the device.
-
-## Product
-
-Users can:
-1. **Search** any medicine by name → full AI info (dosage, side effects, interactions, pregnancy, etc.)
-2. **Scan** medicine packaging with camera → OCR + AI identification + full details
-3. **Disease search** → symptom guidance, lifestyle advice, when to see a doctor (no prescription medicines)
-4. **Compare** two medicines side by side in a structured table
-5. **Save favorites** and view **search history** (synced to account when logged in)
-6. **Set medicine reminders** with daily notifications
-7. **Find nearby hospitals/pharmacies** via OpenStreetMap/Overpass
-8. **Create an account** (email + password) to sync data across devices, or stay in guest mode
-9. **Switch language** between English and Hindi for AI explanations
-10. **Dark mode** support
-11. **Pulse & Wellness** — measure heart rate via the phone camera (finger + flash), get an HRV-based calm score, and AI-generated wellness trend insights
-
-## Pulse & Wellness feature
-
-- **Heart rate**: place a fingertip over the rear camera + flash; the app samples the camera image ~7-8×/sec, tracks brightness changes in the red channel (this is how blood-flow-driven pulse is optically detected — the same principle behind clinical pulse oximeters), and detects beats via peak detection (`utils/pulseSignal.ts`).
-- **HRV / Calm Score**: computed from the variability between detected beats (RMSSD) — a common, legitimate wellness metric, not a diagnosis.
-- **What this is NOT**: not a substitute for a real BP monitor, glucometer, ECG, or any medical device. There is no reliable way to measure blood pressure or blood sugar from a phone alone — the app does not attempt this, to avoid giving people false confidence in dangerous numbers.
-- **AI Insight** (`/api/wellness/insight`): sends recent pulse/HRV history (plus optional self-reported sleep/stress/activity) to Gemini for a short, non-diagnostic wellness summary and tips.
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-- Gemini JSON parsing is optimistic — non-JSON model output returns a 500; acceptable for now but watch for prompt drift.
-- expo-image-picker requires camera/photo library permissions declared in app.json (already configured).
-- Set `EXPO_PUBLIC_DOMAIN` (e.g. in a `.env` file in `artifacts/mobile`) to point the app at your running API server; never hardcode domains in app code.
-- All shadow style props use the old RN API — deprecation warnings appear on web (non-blocking).
-- Password reset emails require `SMTP_*` env vars; without them the reset link is only logged server-side (useful for testing before an email provider is wired up).
-- `pnpm --filter @workspace/db run push` must be run once against a fresh `DATABASE_URL` before signup/login will work (creates the `users`/`password_reset_tokens`/`user_data` tables).
-
-
-## Mobile API and medicine image scanning setup
-
-1. Copy `artifacts/mobile/.env.example` to `artifacts/mobile/.env`. Set `EXPO_PUBLIC_API_URL` to the API server address reachable from your phone (for example `http://192.168.1.25:5000`). Do not use `localhost` or a WSL/Docker-only IP from a physical Android phone.
-2. Ensure the phone and computer are on the same Wi-Fi, allow inbound TCP port 5000 in Windows Firewall, and start the API server.
-3. Copy `artifacts/api-server/.env.example` to `artifacts/api-server/.env` and restore your own `DATABASE_URL`, `JWT_SECRET`, `PORT`, and `GROQ_API_KEY` values. Never commit `.env` files.
-4. Restart Expo after changing public environment variables: `pnpm exec expo start -c`.
-5. Image analysis uses Groq's vision-capable `qwen/qwen3.8-27b` model. Confirm the Groq key has access to this model.
-#   m e d i c i n e - i n f o r m e r  
- 
+# Terminal 2 — Expo mobile app
+pnpm --filter @workspace/mobile run dev
+The mobile application needs the backend for AI-powered operations. Features using device capabilities—such as camera, image selection, notifications, or location—also require the relevant device permissions.
+Database setup
+The project uses PostgreSQL with Drizzle ORM. The database package contains the schema, including tables for:
+users
+password_reset_tokens
+user_data
+After setting DATABASE_URL in the backend environment, run:
+pnpm --filter @workspace/db run push
+Run this when setting up a new database or when you intentionally need to apply schema changes. Review schema changes and back up important data before applying changes to a production database.
+Available workspace commands
+Command
+Description
+pnpm install
+Install workspace dependencies
+pnpm --filter @workspace/mobile run dev
+Start the Expo development server
+pnpm --filter @workspace/api-server run dev
+Build and start the API server in development mode
+pnpm run typecheck
+Run TypeScript checks across the workspace
+pnpm run build
+Run typechecks and package build scripts
+pnpm --filter @workspace/db run push
+Push the Drizzle schema to the configured database
+pnpm --filter @workspace/api-spec run codegen
+Regenerate API client/hooks from the OpenAPI specification
+Architecture overview
+┌───────────────────────────────┐
+│      Expo / React Native      │
+│                               │
+│ Screens • Context • Services  │
+└───────────────┬───────────────┘
+                │ HTTP requests
+                ▼
+┌───────────────────────────────┐
+│        Express API            │
+│                               │
+│ Auth • Medicine • Disease     │
+│ Wellness • Sync                │
+└───────────┬───────────┬───────┘
+            │           │
+            ▼           ▼
+      Google Gemini  PostgreSQL
+                       (Drizzle)
+The mobile app contains the screens, navigation, reusable components, app state, and device integrations.
+The Express backend exposes API routes and calls the Gemini service for AI-generated information.
+Gemini requests are made by the backend so the Gemini API key does not need to be bundled into the mobile app.
+AsyncStorage supports guest/local data persistence.
+Authenticated users can use the generic sync API backed by the user_data table to synchronize supported local data.
+Authentication uses email/password, JWT sessions, and bcrypt password hashing.
+API overview
+The backend includes route groups for authentication, medicine information, disease information, wellness insights, health checks, and user data synchronization.
+Examples of implemented medicine endpoints include:
+Method
+Endpoint
+Purpose
+POST
+/api/medicine/search
+Search for medicine information
+POST
+/api/medicine/scan
+Analyze a medicine image
+POST
+/api/medicine/compare
+Compare two medicines
+POST
+/api/medicine/interaction
+Check interactions for a list of medicines
+POST
+/api/medicine/chat
+Ask a medicine-related question
+POST
+/api/medicine/symptoms
+Request symptom guidance
+POST
+/api/disease/search
+Search disease-related information
+POST
+/api/wellness/insight
+Generate an insight from wellness history
+Authentication and synchronization endpoints are also implemented. Refer to lib/api-spec/openapi.yaml and the route files in artifacts/api-server/src/routes/ for the current API contract and request/response details. The endpoint list above is an overview, not a replacement for the OpenAPI specification.
+Privacy and security notes
+Never commit API keys, database credentials, JWT secrets, SMTP passwords, or real user data.
+Keep GEMINI_API_KEY on the backend; do not expose it through EXPO_PUBLIC_* variables.
+Use HTTPS and secure environment-variable storage when deploying.
+Request camera, photo-library, notification, and location permissions only when needed by the relevant feature.
+AI output can be wrong or outdated. Do not rely on it alone for medical decisions.
+Troubleshooting
+The mobile app cannot connect to the API
+Confirm the API server is running on port 5000.
+Check EXPO_PUBLIC_DOMAIN in artifacts/mobile/.env.
+If using a physical phone, use your computer's LAN IP or a reachable deployed API URL rather than localhost.
+Ensure the phone and computer can communicate on the network and that the port is not blocked.
+AI requests fail
+Check that GEMINI_API_KEY is present and valid in the backend environment.
+Check backend logs for provider errors or rate limits.
+Confirm the backend can access the internet.
+Database or account operations fail
+Verify DATABASE_URL.
+Confirm the database is reachable and the schema has been pushed.
+Check backend logs for connection or migration/schema errors.
+Password-reset emails are not arriving
+Configure the SMTP variables in the backend environment.
+During development without SMTP, the reset link is logged by the server instead of being emailed.
+Contributing
+Contributions and improvements are welcome.
+Fork the repository.
+Create a feature branch: git checkout -b feature/your-feature.
+Make your changes and run pnpm run typecheck.
+Commit your changes: git commit -m "Add: your feature".
+Push the branch and open a Pull Request.
+Please avoid committing secrets, generated build output, or personal data.
+License
+The root package.json declares the project license as MIT. If you distribute this repository, make sure the repository includes the corresponding LICENSE file and that it reflects the intended license terms.
